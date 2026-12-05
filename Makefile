@@ -1,34 +1,30 @@
 # app-notes
 #
-#   make test               host-side unit tests of the list core
-#   make check-freestanding compile the core for the Sticky and list any
-#                           symbols it would need from the host at load time
-#
-# The loadable app (make, via ../sdk/mk/app.mk) follows once sticky_api v1
-# (drawing/input) is decided; see ../sdk/dev-notes/plans/app-platform-v1.md.
+#   make                    build the loadable app: build/notes.app.elf
+#   make install SLOT=2     write it to the Sticky (apps slot 2)
+#   make APP_LANG=en        English UI (default: German)
+#   make test               host-side unit tests (Markdown core, old list core)
+#   make check-symbols      fail if the app needs symbols the host does not provide
 
-SDK_DIR   ?= ../sdk
-TOOLCHAIN ?= $(HOME)/.platformio/packages/toolchain-xtensa-esp-elf/bin
-XCC       := $(TOOLCHAIN)/xtensa-esp32s3-elf-gcc
-XNM       := $(TOOLCHAIN)/xtensa-esp32s3-elf-nm
+APP     := notes
+SRCS    := src/main.c src/md.c
+SDK_UI  := 1
+SLOT    ?= 2
+SDK_DIR ?= ../sdk
+include $(SDK_DIR)/mk/app.mk
 
-CORE := src/notes_core.c
+HOSTCC := cc -std=c11 -Wall -Wextra -Werror -fsanitize=address,undefined -g
 
-test: build/test_notes_core
+test: build/test_md build/test_notes_core
+	./build/test_md
 	./build/test_notes_core
 
-build/test_notes_core: test/test_notes_core.c $(CORE) src/notes_core.h
+build/test_md: test/test_md.c src/md.c src/md.h
 	@mkdir -p build
-	cc -std=c11 -Wall -Wextra -Werror -fsanitize=address,undefined -g -o $@ test/test_notes_core.c $(CORE)
+	$(HOSTCC) -o $@ test/test_md.c src/md.c
 
-check-freestanding: $(CORE) src/notes_core.h
+build/test_notes_core: test/test_notes_core.c src/notes_core.c src/notes_core.h
 	@mkdir -p build
-	$(XCC) -Os -mlongcalls -fPIC -ffreestanding -Wall -Wextra -Werror -c $(CORE) -o build/notes_core.xtensa.o
-	@undef=$$($(XNM) -u build/notes_core.xtensa.o); \
-	if [ -n "$$undef" ]; then echo "core needs host symbols:"; echo "$$undef"; exit 1; \
-	else echo "notes_core: freestanding, no external symbols"; fi
+	$(HOSTCC) -o $@ test/test_notes_core.c src/notes_core.c
 
-clean:
-	rm -rf build
-
-.PHONY: test check-freestanding clean
+.PHONY: test

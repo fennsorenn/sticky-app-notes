@@ -37,6 +37,7 @@ typedef struct md_line {
   uint8_t kind;       /* MD_* */
   uint8_t level;
   uint8_t checked;
+  uint8_t numbered; /* MD_BULLET: "1." style, the number is part of the text */
 } md_line_t;
 
 typedef struct md_doc {

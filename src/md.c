@@ -89,6 +89,7 @@ int md_inline(const char* s, int n, char* out, int cap) {
 static void add_line(md_doc_t* d, int kind, int level, int raw, int raw_end, int box, int checked) {
   if (d->count >= MD_MAX_LINES) return;
   md_line_t* l = &d->lines[d->count++];
+  l->numbered = 0;
   l->kind = (uint8_t)kind;
   l->level = (uint8_t)level;
   l->checked = (uint8_t)checked;
@@ -163,7 +164,9 @@ static void parse_line(md_doc_t* d, int s, int e) {
       return add_line(d, MD_TASK, level, body, e, box, t[box] != ' ');
     }
     /* numbered items keep "1." in their text */
-    return add_line(d, MD_BULLET, level, numbered_start >= 0 ? numbered_start : c, e, 0, 0);
+    add_line(d, MD_BULLET, level, numbered_start >= 0 ? numbered_start : c, e, 0, 0);
+    if (numbered_start >= 0 && d->count > 0) d->lines[d->count - 1].numbered = 1;
+    return;
   }
   return add_line(d, MD_TEXT, 0, i, e, 0, 0);
 }
@@ -262,6 +265,7 @@ int md_wrap(const md_doc_t* d, const md_layout_t* l, md_row_t* rows, int max) {
       }
       int end;
       if (fit >= n) end = n;
+      else if (t[i] == ' ') end = i; /* the row ends right before a space */
       else if (last_space > start) end = last_space;
       else end = fit > start ? fit : utf8_next(t, start, n); /* one long word: hard break */
       int len = end - start;
