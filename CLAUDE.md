@@ -1,6 +1,6 @@
 # app-notes
 
-Independent native app for the seed OS: Markdown notes viewer for `/Notes/*.md` on the SD card (written by the phone companion over BLE); task items (`- [ ]`) can be ticked on the device. Google Tasks sync (via Apps Script relay) planned later. Built against ../sdk into a loadable ELF.
+Independent native app for the seed OS: Markdown notes viewer for `/Notes/*.md` on the SD card (written by the phone companion over BLE); task items (`- [ ]`) can be ticked on the device. Built against ../sdk into a loadable ELF.
 
 UI language (German/English) is selected at build time.
 
