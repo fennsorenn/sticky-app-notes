@@ -15,6 +15,7 @@ design).
 | App (`src/main.c`) | implemented, untested on device | Note list, pagination, navigation, task toggle, `STICKY_EV_FILES` rescan. Uses the sdk file API (`file_*`) and `sticky_ui`. See [modules/app.md](modules/app.md). |
 | Host tests (`make test`) | implemented | `test/test_md.c` (parser/layout); `test/test_notes_core.c` covers the old list core. |
 | Old to-do list core (`src/notes_core.c/.h`) | superseded | Not built into the app any more (`SRCS` = `main.c md.c`); still has host tests. |
+| Home icon (`src/icon.h`) | implemented | Branch `feature/app-icons`. Generated from Lucide `sticky-note` (license embedded) with `../sdk/tools/svg2icon.py`; regenerate to change it. App sets `.icon = kIcon` (sdk API v2; a v1 host rejects the app). |
 
 ## Dependencies
 
