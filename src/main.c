@@ -19,6 +19,7 @@
 
 #include "md.h"
 #include "strings.h"
+#include "icon.h"
 
 #define NOTES_DIR "/Notes"
 #define MAX_NOTES 50
@@ -506,6 +507,7 @@ static const sticky_app_t g_app = {
     .on_resume = notes_resume,
     .on_event = notes_event,
     .on_draw = notes_draw,
+    .icon = kIcon,
 };
 
 STICKY_APP_ENTRY {
